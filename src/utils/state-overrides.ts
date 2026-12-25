@@ -1,7 +1,7 @@
 import { Address } from "@ethereumjs/util";
-import { MinimalEthereumJsVm } from "hardhat/internal/hardhat-network/provider/vm/minimal-vm";
 import { BigNumber, ethers } from "ethers";
 import { hexZeroPad } from "ethers/lib/utils";
+import { MinimalEthereumJsVm } from "hardhat/internal/hardhat-network/provider/vm/minimal-vm";
 import { Artifacts } from "hardhat/types";
 
 import { ContractInfo, StateOverrides } from "../types";

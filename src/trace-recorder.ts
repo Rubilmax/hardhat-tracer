@@ -1,5 +1,10 @@
-import { MinimalEthereumJsVm } from "hardhat/internal/hardhat-network/provider/vm/minimal-vm";
 import createDebug from "debug";
+import { MinimalEthereumJsVm } from "hardhat/internal/hardhat-network/provider/vm/minimal-vm";
+import {
+  MinimalEVMResult,
+  MinimalInterpreterStep,
+  MinimalMessage,
+} from "hardhat/internal/hardhat-network/provider/vm/types";
 
 import { parse } from "./opcodes";
 import { CALL } from "./opcodes/call";
@@ -9,15 +14,10 @@ import { DELEGATECALL } from "./opcodes/delegatecall";
 import { EXCEPTION } from "./opcodes/exception";
 import { TransactionTrace } from "./transaction-trace";
 import { AwaitedItem, Item, TracerEnv } from "./types";
+import { parseExec } from "./utils";
 import { checkIfOpcodesAreValid } from "./utils/check-opcodes";
 import { hexPrefix } from "./utils/hex";
 import { isItem } from "./utils/item";
-import {
-  MinimalEVMResult,
-  MinimalInterpreterStep,
-  MinimalMessage,
-} from "hardhat/internal/hardhat-network/provider/vm/types";
-import { parseExec } from "./utils";
 const debug = createDebug("hardhat-tracer:trace-recorder");
 
 export class TraceRecorder {
@@ -29,7 +29,7 @@ export class TraceRecorder {
   public previousOpcode: string | undefined;
   public tracerEnv: TracerEnv;
   public awaitedItems: Array<AwaitedItem<any>>;
-  public addressStack: { value: string }[]; // object is used to allow lazy assignment to value in CREATE/2
+  public addressStack: Array<{ value: string }>; // object is used to allow lazy assignment to value in CREATE/2
 
   constructor(vm: MinimalEthereumJsVm, tracerEnv: TracerEnv) {
     this.vm = vm;
@@ -63,7 +63,9 @@ export class TraceRecorder {
     // tx: any, // TypedTransaction,
     resolve?: ((result?: any) => void) | undefined
   ) {
-    if (!this.tracerEnv.switch!.verboseEnabled) return resolve?.();
+    if (!this.tracerEnv.switch!.verboseEnabled) {
+      return resolve?.();
+    }
     debug("handleBeforeTx");
     this.trace = new TransactionTrace();
     // this.trace.hash = hexPrefix(Buffer.from(tx.hash()).toString("hex"));
@@ -75,7 +77,9 @@ export class TraceRecorder {
     message: MinimalMessage,
     resolve: ((result?: any) => void) | undefined
   ) {
-    if (!this.tracerEnv.switch!.verboseEnabled) return resolve?.();
+    if (!this.tracerEnv.switch!.verboseEnabled) {
+      return resolve?.();
+    }
     debug("handleBeforeMessage");
     if (!this.trace) {
       throw new Error(
@@ -161,11 +165,13 @@ export class TraceRecorder {
 
   // This is now called in handleAfterMessage
   // prev: public handleNewContract(
-  newContract(
+  public newContract(
     contractAddress: string,
     resolve?: ((result?: any) => void) | undefined
   ) {
-    if (!this.tracerEnv.switch!.verboseEnabled) return resolve?.();
+    if (!this.tracerEnv.switch!.verboseEnabled) {
+      return resolve?.();
+    }
     debug("handleNewContract %s", contractAddress);
     if (!this.trace || !this.trace.parent) {
       console.error("handleNewContract: trace.parent not present");
@@ -187,7 +193,7 @@ export class TraceRecorder {
       }
     }
 
-    let ptr = this.addressStack[this.addressStack.length - 1];
+    const ptr = this.addressStack[this.addressStack.length - 1];
     ptr.value = contractAddress;
 
     resolve?.();
@@ -197,7 +203,9 @@ export class TraceRecorder {
     step: MinimalInterpreterStep,
     resolve: ((result?: any) => void) | undefined
   ) {
-    if (!this.tracerEnv.switch!.verboseEnabled) return resolve?.();
+    if (!this.tracerEnv.switch!.verboseEnabled) {
+      return resolve?.();
+    }
     // debug("handleStep %s", step.opcode.name);
     if (!this.trace) {
       throw new Error("[hardhat-tracer]: trace is undefined in handleStep");
@@ -247,7 +255,9 @@ export class TraceRecorder {
     evmResult: MinimalEVMResult,
     resolve: ((result?: any) => void) | undefined
   ) {
-    if (!this.tracerEnv.switch!.verboseEnabled) return resolve?.();
+    if (!this.tracerEnv.switch!.verboseEnabled) {
+      return resolve?.();
+    }
     debug("handleAfterMessage");
     if (!this.trace) {
       throw new Error(
@@ -255,7 +265,7 @@ export class TraceRecorder {
       );
     }
 
-    let { errorStr, isException } = parseExec(evmResult.execResult);
+    const { errorStr, isException } = parseExec(evmResult.execResult);
     // TODO add support - not doing for now, will add if needed
     // if (isSelfDestruct) {
     //   const selfdestructs = Object.entries(evmResult.execResult.selfdestruct);
@@ -300,7 +310,9 @@ export class TraceRecorder {
     // _tx: any, // AfterTxEvent,
     resolve?: ((result?: any) => void) | undefined
   ) {
-    if (!this.tracerEnv.switch!.verboseEnabled) return resolve?.();
+    if (!this.tracerEnv.switch!.verboseEnabled) {
+      return resolve?.();
+    }
     debug("handleAfterTx");
     if (this.tracerEnv.enabled) {
       if (!this.trace) {

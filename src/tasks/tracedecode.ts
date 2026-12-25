@@ -1,17 +1,10 @@
-import createDebug from "debug";
-import { ethers } from "ethers";
-import { task } from "hardhat/config";
-import { HttpNetworkUserConfig } from "hardhat/types";
-import { TransactionTrace } from "../transaction-trace";
 import { readJson } from "fs-extra";
-
-import { print } from "../print";
-import { addCliParams, applyCliArgsToTracer, colorError } from "../utils";
-import { addRecorder } from "../extend/hre";
-import { printConsole } from "../print/console";
+import { task } from "hardhat/config";
 import path from "node:path";
 
-const debug = createDebug("hardhat-tracer:tasks:tracedecode");
+import { printConsole } from "../print/console";
+import { TransactionTrace } from "../transaction-trace";
+import { addCliParams, applyCliArgsToTracer, colorError } from "../utils";
 
 addCliParams(task("tracedecode", "Decodes an already generated trace"))
   .addOptionalPositionalParam("input", "trace input or path to json file")
@@ -24,11 +17,16 @@ addCliParams(task("tracedecode", "Decodes an already generated trace"))
     }
 
     let input;
-    const shouldReadStdin = args.stdin || input === "-" || !process.stdin.isTTY;
+    const shouldReadStdin =
+      args.stdin ||
+      args.input === "-" ||
+      (args.input === undefined && !process.stdin.isTTY);
 
     if (shouldReadStdin) {
       const chunks: Buffer[] = [];
-      for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+      for await (const chunk of process.stdin) {
+        chunks.push(chunk as Buffer);
+      }
       input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     } else {
       if (args.input === undefined) {

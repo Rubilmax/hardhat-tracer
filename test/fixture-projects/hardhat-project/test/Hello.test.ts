@@ -66,7 +66,7 @@ describe("Hello", () => {
       );
     } catch {}
 
-    expect(!!hre.tracer.lastTrace()).to.be.true;
+    expect(!!hre.tracer.lastTrace()).to.equal(true);
   });
 
   it("should ignore next", async () => {
@@ -212,12 +212,12 @@ describe("Hello", () => {
   });
 
   it("not using await", async () => {
-    const wallet = hre.ethers.provider.getSigner(0);
+    const signer = hre.ethers.provider.getSigner(0);
 
     const contract = await hre.ethers.getContractAt(
       "Hello",
       "0x0000000000000000000000000000001234567890",
-      wallet
+      signer
     );
 
     contract.sample("hello1");

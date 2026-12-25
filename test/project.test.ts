@@ -1,11 +1,13 @@
 // tslint:disable-next-line no-implicit-dependencies
 import { assert, expect } from "chai";
+import { execFileSync } from "child_process";
 import { config } from "dotenv";
 import { TASK_NODE_GET_PROVIDER } from "hardhat/builtin-tasks/task-names";
 
-import { useEnvironment } from "./helpers";
-import { TransactionTrace } from "../src/transaction-trace";
 import { printConsole } from "../src/print/console";
+import { TransactionTrace } from "../src/transaction-trace";
+
+import { useEnvironment } from "./helpers";
 config();
 
 const ALCHEMY = process.env.ALCHEMY;
@@ -211,12 +213,39 @@ describe("Hardhat Runtime Environment extension", function () {
     });
 
     it("works through task - path", async function () {
-      const json = require("./trace-example.json");
-
       await this.hre.run("tracedecode", {
         input: "../../trace-example.json",
       });
     });
+
+    const traceJson = JSON.stringify(require("./trace-example.json"));
+    const inputs = [
+      { name: "positional JSON", args: [traceJson], stdin: "" },
+      {
+        name: "positional path",
+        args: ["../../trace-example.json"],
+        stdin: "",
+      },
+      { name: "--stdin", args: ["--stdin"], stdin: traceJson },
+      { name: "-", args: ["-"], stdin: traceJson },
+      { name: "implicit stdin", args: [], stdin: traceJson },
+    ];
+
+    for (const { name, args, stdin } of inputs) {
+      it(`decodes ${name} with piped stdin`, function () {
+        const stdout = execFileSync(
+          process.execPath,
+          [
+            require.resolve("hardhat/internal/cli/cli"),
+            "tracedecode",
+            "--nocompile",
+            ...args,
+          ],
+          { encoding: "utf8", input: stdin }
+        );
+        expect(stdout).to.contain("a8c1c98aaf99a5dfc907d61b892b2ad624901185");
+      });
+    }
   });
 
   describe("hardhat-deploy", function () {

@@ -1,6 +1,7 @@
-import { colorWarning } from "./utils";
-import semver from "semver";
 import hardhatPkg from "hardhat/package.json";
+import semver from "semver";
+
+const { colorWarning } = require("./utils") as typeof import("./utils");
 
 // Try to check if hardhat version is compatible
 if (

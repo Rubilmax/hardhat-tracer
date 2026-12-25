@@ -1,13 +1,13 @@
-import { MinimalInterpreterStep } from "hardhat/internal/hardhat-network/provider/vm/types";
 import { BigNumberish, PopulatedTransaction } from "ethers";
+import { MinimalInterpreterStep } from "hardhat/internal/hardhat-network/provider/vm/types";
 import { Artifacts } from "hardhat/types";
 
 import { TracerCache } from "./cache";
 import { Decoder } from "./decoder";
 import { CALL } from "./opcodes/call";
+import { Switch } from "./switch";
 import { TraceRecorder } from "./trace-recorder";
 import { TransactionTrace } from "./transaction-trace";
-import { Switch } from "./switch";
 
 type PrintMode = "console" | "json";
 

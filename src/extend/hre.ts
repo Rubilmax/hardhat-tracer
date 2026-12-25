@@ -4,6 +4,7 @@ import "hardhat/types/config";
 import { HardhatRuntimeEnvironment } from "hardhat/types/runtime";
 
 import { Decoder } from "../decoder";
+import { Switch } from "../switch";
 import { TraceRecorder } from "../trace-recorder";
 import { TracerEnv } from "../types";
 import {
@@ -11,7 +12,6 @@ import {
   getHardhatBaseProvider,
   getVMFromBaseProvider,
 } from "../utils";
-import { Switch } from "../switch";
 const debug = createDebug("hardhat-tracer:extend:hre");
 
 declare module "hardhat/types/runtime" {
@@ -42,13 +42,11 @@ extendEnvironment((hre) => {
       hre.tracer.switch = new Switch(provider);
       debug("tracer.switch created");
     })
+    .then(() => addRecorder(hre))
     .then(() => {
-      addRecorder(hre)
-        .then(() => {
-          debug("trace recorder added");
-        })
-        .catch(console.error);
-    });
+      debug("trace recorder added");
+    })
+    .catch(console.error);
 
   debug("environment extended!");
 });

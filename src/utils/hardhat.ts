@@ -1,7 +1,7 @@
-import { HardhatRuntimeEnvironment } from "hardhat/types";
-import { MinimalEthereumJsVm } from "hardhat/internal/hardhat-network/provider/vm/minimal-vm";
 import { EdrProviderWrapper } from "hardhat/internal/hardhat-network/provider/provider";
+import { MinimalEthereumJsVm } from "hardhat/internal/hardhat-network/provider/vm/minimal-vm";
 import { MinimalExecResult } from "hardhat/internal/hardhat-network/provider/vm/types";
+import { HardhatRuntimeEnvironment } from "hardhat/types";
 
 export async function getVMFromBaseProvider(
   provider: EdrProviderWrapper
@@ -40,7 +40,9 @@ export const getHardhatBaseProvider = async (
   let provider: any = runtime.network.provider;
 
   // This is a no-op if the provider is already initialized.
-  if (provider.init) await provider.init();
+  if (provider.init) {
+    await provider.init();
+  }
 
   while (provider._wrapped !== undefined) {
     provider = provider._wrapped;
@@ -159,7 +161,7 @@ export function parseExec(execResult: MinimalExecResult) {
     }
   }
 
-  let reasonStr = success ? successStr : errorStr;
+  const reasonStr = success ? successStr : errorStr;
 
   return {
     reason,

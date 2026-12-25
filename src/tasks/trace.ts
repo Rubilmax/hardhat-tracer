@@ -1,13 +1,13 @@
 import createDebug from "debug";
 import { ethers } from "ethers";
 import { task } from "hardhat/config";
-
-import { print } from "../print";
-import { addCliParams, applyCliArgsToTracer } from "../utils";
-import { HttpNetworkConfig, HttpNetworkUserConfig } from "hardhat/types";
-import { addRecorder } from "../extend/hre";
-import { TransactionTrace } from "../transaction-trace";
 import { createHardhatNetworkProvider } from "hardhat/internal/hardhat-network/provider/provider";
+import { HttpNetworkConfig, HttpNetworkUserConfig } from "hardhat/types";
+
+import { addRecorder } from "../extend/hre";
+import { print } from "../print";
+import { TransactionTrace } from "../transaction-trace";
+import { addCliParams, applyCliArgsToTracer } from "../utils";
 const debug = createDebug("hardhat-tracer:tasks:trace");
 
 // Use-cases:
@@ -35,7 +35,7 @@ addCliParams(task("trace", "Traces a transaction hash"))
       await hre.network.provider.send("debug_traceTransaction", [args.hash]);
       await hre.tracer.switch!.disable();
 
-      let lastTrace = hre.tracer.lastTrace();
+      const lastTrace = hre.tracer.lastTrace();
       if (lastTrace === undefined) {
         throw new Error(
           "[hardhat-tracer]: No trace available on current provider"
@@ -124,14 +124,14 @@ addCliParams(task("trace", "Traces a transaction hash"))
         },
       },
     ]);
-    addRecorder(hre);
+    addRecorder(hre).catch(console.error);
 
     debug("enabling switch");
     await hre.tracer.switch!.enable();
     await hre.network.provider.send("debug_traceTransaction", [args.hash]);
     await hre.tracer.switch!.disable();
 
-    let trace = hre.tracer.lastTrace();
+    const trace = hre.tracer.lastTrace();
     if (trace === undefined) {
       throw new Error(
         "[hardhat-tracer]: No trace available on the mainnet forked provider"

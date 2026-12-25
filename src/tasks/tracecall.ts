@@ -3,9 +3,9 @@ import { ethers } from "ethers";
 import { task } from "hardhat/config";
 import { HttpNetworkUserConfig } from "hardhat/types";
 
+import { addRecorder } from "../extend/hre";
 import { print } from "../print";
 import { addCliParams, applyCliArgsToTracer } from "../utils";
-import { addRecorder } from "../extend/hre";
 
 const debug = createDebug("hardhat-tracer:tasks:tracecall");
 
@@ -79,7 +79,8 @@ addCliParams(task("tracecall", "Traces a call"))
         },
       },
     ]);
-    addRecorder(hre); // reset seems to clear all what we did to the provider
+    // Reset seems to clear all what we did to the provider.
+    addRecorder(hre).catch(console.error);
 
     await hre.tracer.switch!.enable();
 

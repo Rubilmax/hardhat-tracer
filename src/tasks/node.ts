@@ -10,7 +10,7 @@ import {
 import { addRecorder } from "../extend/hre";
 import { ProviderLike } from "../types";
 import { createTracerTask, getHardhatBaseProvider, runTask } from "../utils";
-import { wrapTracer, wrapProvider } from "../wrapper";
+import { wrapProvider, wrapTracer } from "../wrapper";
 
 createTracerTask("node").setAction(runTask);
 

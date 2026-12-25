@@ -68,7 +68,7 @@ extendConfig(
         }
       },
       lastTraces(count: number) {
-        let traces = this.allTraces();
+        const traces = this.allTraces();
         if (count > traces.length) {
           throw new Error(
             "[hardhat-tracer]: count is greater than traces available in the recorder"

@@ -1,3 +1,4 @@
+import createDebug from "debug";
 import { BackwardsCompatibilityProviderAdapter } from "hardhat/internal/core/providers/backwards-compatibility";
 import { ProviderWrapper } from "hardhat/internal/core/providers/wrapper";
 import {
@@ -6,7 +7,6 @@ import {
   HardhatRuntimeEnvironment,
   RequestArguments,
 } from "hardhat/types";
-import createDebug from "debug";
 
 import { print } from "./print";
 import { ProviderLike, TracerDependencies } from "./types";
@@ -20,7 +20,7 @@ const debug = createDebug("hardhat-tracer:wrapper");
 class TracerWrapper extends ProviderWrapper {
   public dependencies: TracerDependencies;
   public txPrinted: { [key: string]: boolean } = {};
-  concurrentCalls = 0;
+  public concurrentCalls = 0;
 
   constructor(dependencies: TracerDependencies) {
     super((dependencies.provider as unknown) as EIP1193Provider);
@@ -60,7 +60,7 @@ class TracerWrapper extends ProviderWrapper {
 
     if (shouldTrace) {
       this.concurrentCalls += 1;
-      if (this.concurrentCalls == 1) {
+      if (this.concurrentCalls === 1) {
         await tracerEnv.switch!.enable();
       }
       debug("Tracing switch enabled");
@@ -76,7 +76,7 @@ class TracerWrapper extends ProviderWrapper {
     }
 
     if (shouldTrace) {
-      if (this.concurrentCalls == 1) {
+      if (this.concurrentCalls === 1) {
         await tracerEnv.switch!.disable();
       }
       debug("Tracing switch disabled");
@@ -182,11 +182,12 @@ export function wrapProvider(
   wrapper: ProviderWrapper
 ): EthereumProvider {
   // get existing listeners and remove them from the provider
-  let eventListeners: { [key: string | symbol]: Array<Function> } = {};
+  type Listener = Parameters<EthereumProvider["on"]>[1];
+  const eventListeners: Record<string | symbol, Listener[]> = {};
   for (const eventName of hre.network.provider.eventNames()) {
     eventListeners[eventName] = [];
     for (const listener of hre.network.provider.listeners(eventName)) {
-      eventListeners[eventName].push(listener);
+      eventListeners[eventName].push(listener as Listener);
     }
     hre.network.provider.removeAllListeners(eventName);
   }
@@ -197,7 +198,7 @@ export function wrapProvider(
   // re-register the listeners
   for (const [eventName, listeners] of Object.entries(eventListeners)) {
     for (const listener of listeners) {
-      hre.network.provider.on(eventName, listener as any);
+      hre.network.provider.on(eventName, listener);
     }
   }
 
