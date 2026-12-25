@@ -37,16 +37,19 @@ extendEnvironment((hre) => {
   global.hreArtifacts = hre.artifacts;
 
   debug("getting hardhat base provider");
-  getHardhatBaseProvider(hre)
+  // Keep provider initialization failures outside the recorder error handler.
+  void getHardhatBaseProvider(hre)
     .then((provider) => {
       hre.tracer.switch = new Switch(provider);
       debug("tracer.switch created");
     })
-    .then(() => addRecorder(hre))
     .then(() => {
-      debug("trace recorder added");
-    })
-    .catch(console.error);
+      return addRecorder(hre)
+        .then(() => {
+          debug("trace recorder added");
+        })
+        .catch(console.error);
+    });
 
   debug("environment extended!");
 });

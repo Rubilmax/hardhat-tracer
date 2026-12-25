@@ -231,8 +231,10 @@ describe("Hardhat Runtime Environment extension", function () {
       { name: "implicit stdin", args: [], stdin: traceJson },
     ];
 
+    const childTimeout = 30_000;
     for (const { name, args, stdin } of inputs) {
       it(`decodes ${name} with piped stdin`, function () {
+        this.timeout(childTimeout + 5_000);
         const stdout = execFileSync(
           process.execPath,
           [
@@ -241,7 +243,13 @@ describe("Hardhat Runtime Environment extension", function () {
             "--nocompile",
             ...args,
           ],
-          { encoding: "utf8", input: stdin }
+          {
+            encoding: "utf8",
+            input: stdin,
+            env: { ...process.env, HARDHAT_TRACER_TEST_DISABLE_4BYTES: "1" },
+            timeout: childTimeout,
+            killSignal: "SIGKILL",
+          }
         );
         expect(stdout).to.contain("a8c1c98aaf99a5dfc907d61b892b2ad624901185");
       });
